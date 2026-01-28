@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.db.models import Q 
-from .models import Category, Post, Author
+from .models import Category, Post, Author,Report
 
 def get_author(user):
     qs = Author.objects.filter(user=user)
@@ -62,3 +62,19 @@ def allposts(request):
         'posts': posts,
     }
     return render(request, 'all_posts.html', context)
+
+
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
+
+def report_post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    if not request.user.is_authenticated:
+        return redirect('post', slug=slug)
+    if request.method == "POST":
+        reason = request.POST.get('reason')
+        if not Report.objects.filter(post=post, user=request.user).exists():
+            Report.objects.create(post=post, user=request.user, reason=reason)
+            
+        return redirect('post', slug=slug)
+    return redirect('post', slug=slug)  
