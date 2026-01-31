@@ -30,6 +30,7 @@ class Post(models.Model):
     thumbnail = models.ImageField()
     categories = models.ManyToManyField(Category)
     featured = models.BooleanField()
+    updated = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.title
@@ -41,6 +42,16 @@ class Report(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     reason = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
+   
     def __str__(self):
         return f"{self.user} → {self.post}"   
+    
+    
+    
+class Tag(models.Model):
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name
+
+

@@ -1,6 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import render , redirect
 from django.db.models import Q 
 from .models import Category, Post, Author,Report
+from .forms import PostForm
 
 def get_author(user):
     qs = Author.objects.filter(user=user)
@@ -78,3 +79,25 @@ def report_post(request, slug):
             
         return redirect('post', slug=slug)
     return redirect('post', slug=slug)  
+
+
+
+
+from django.utils.text import slugify 
+def create_post(request):
+    if request.method == "POST":
+        form = PostForm(request.POST, request.FILES)
+        if form.is_valid():
+            post_instance = form.save(commit=False)
+            
+            author_obj, _ = Author.objects.get_or_create(user=request.user)
+            post_instance.author = author_obj
+            
+            if not post_instance.slug:
+                post_instance.slug = slugify(post_instance.title)
+            
+            post_instance.save()
+            return redirect('homepage')
+    else:
+        form = PostForm()
+    return render(request, 'create_post.html', {'form': form})  
